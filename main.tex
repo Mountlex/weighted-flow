@@ -216,7 +216,7 @@ No randomized online algorithm for minimizing weighted flow time on a single mac
 
 Here $F_A(I)$ denotes the weighted flow time of the schedule that~$A$ produces on the instance~$I$, and $\OPT(I)$ is the optimal weighted flow time of~$I$. By Yao's principle~\cite{Yao77}, the second statement implies the first.
 %
-Thus, even with randomization, the competitive ratio must grow with the parameters of the instance. Our construction makes this dependence explicit in terms of~$W$, $P$, $D$, and the number~$n$ of jobs. All logarithms are to base~$2$.
+Thus, even with randomization, the competitive ratio must grow with the parameters of the instance. Our construction makes this dependence explicit in terms of~$W$, $P$, $D$, and the number~$n$ of jobs.
 
 \begin{theorem}\label{thm:quant}
 For all $W,P,D,n\ge16$, every randomized online algorithm for weighted flow time has a competitive ratio in
@@ -231,10 +231,10 @@ The minimum reflects that our hard instances simultaneously have large weight, s
 Our lower bound also holds with high probability, with the same dependence on the parameters.
 
 \begin{theorem}\label{thm:probability}
-There is an absolute constant $C\ge1$ such that, for every $\rho\ge1$ and every randomized online algorithm~$\cA$, there is an instance~$I$ on which~$\cA$ incurs cost at least $\rho\cdot\OPT(I)$ with probability at least $1-2^{-2^\rho}$. This instance has weight ratio at most $2^{2^{C\rho}}$, and its size ratio, density ratio, and number of jobs are at most $2^{2^{2^{C\rho}}}$.
+There is a constant $C\ge1$ such that, for every $\rho\ge1$ and every randomized online algorithm~$\cA$, there is an instance~$I$ on which~$\cA$ incurs cost at least $\rho\cdot\OPT(I)$ with probability at least $1-2^{-2^\rho}$. This instance has weight ratio at most $2^{2^{C\rho}}$, and its size ratio, density ratio, and number of jobs are at most $2^{2^{2^{C\rho}}}$.
 \end{theorem}
 
-None of these lower bounds relies on uncertainty about the jobs themselves. In our hard distributions, the sizes and weights of all jobs are fixed, and only the times between consecutive releases are random, each up to a factor of $1+\eps$ for an arbitrary $\eps>0$.
+Interestingly, one of these lower bounds relies on uncertainty about the jobs themselves. In our hard distributions, the sizes and weights of all jobs are fixed, and only the times between consecutive releases are random, each up to a factor of $1+\eps$ for an arbitrary $\eps>0$.
 
 \begin{theorem}\label{thm:interarrival}
 For every $\eps>0$, there is a constant $C\ge1$ such that the following holds for every $\rho\ge1$. There are $n$ jobs with sizes $p_1,\dots,p_n$, weights $w_1,\dots,w_n$, and independent random variables $\gamma_1,\dots,\gamma_{n-1}$ with finitely many values, where each~$\gamma_j$ takes values in $[g_j,(1+\eps)g_j]$ for some $g_j>0$, with the following property. Let~$I$ be the random instance in which the $j$th job has release time $r_j=\gamma_1+\dots+\gamma_{j-1}$ (with $r_1=0$). Then every deterministic online algorithm~$A$ satisfies
@@ -250,38 +250,44 @@ The two inequalities extend to every randomized online algorithm, with the expec
 
 \subsection{Technical Overview}\label{sec:overview}
 
-It suffices to construct, for every $\rho\ge1$, a distribution over instances on which every deterministic online algorithm has expected cost at least $\rho$ times the expected optimal cost. Such a distribution cannot react to the algorithm, so it cannot choose later jobs based on which earlier jobs remain unfinished. Instead, our distributions hide the time at which the algorithm's \emph{active weight}, the total weight of released but uncompleted jobs, is compared with the minimum possible active weight.
-
-\paragraph{Active weight at a hidden time.}
-Weighted flow time is the integral of the active weight over time. An algorithm whose active weight is always at most $c$ times the minimum possible active weight at that time is therefore $c$-competitive. Conversely, Becchetti, Leonardi, Marchetti-Spaccamela, and Pruhs~\cite{BecchettiLMP06} showed that every $c$-competitive deterministic online algorithm essentially has this property, as long as nearly finished jobs are not counted, using a stream of short, dense jobs. We use this converse direction. We first create a large expected gap in active weight at a hidden time and then use such a stream to make this gap persist long enough to dominate the weighted flow time. Bansal and Chan~\cite{BansalC09} use the same conversion.
+It suffices to construct, for every $\rho\ge1$, a distribution over instances on which every deterministic online algorithm has expected cost at least $\rho$ times the expected optimal cost. Such a distribution cannot react to the algorithm, so it cannot choose later jobs based on which earlier jobs remain unfinished. 
+Instead, our distributions hide the \emph{time} at which the algorithm's \emph{active weight}, the total weight of released but uncompleted jobs, is compared with the minimum possible active weight. A classic flooding argument~\cite{BecchettiLMP06,BansalC09} then turns a gap at this time into a gap between the expected weighted flow time of the algorithm and the expected optimum.
 
 \paragraph{Hard terminal distributions.}
-Our building blocks are \emph{terminal distributions} over pairs $(I,T)$ of instances and times, where~$T$ is later than all release times in~$I$. The algorithm sees the jobs of~$I$ as they arrive, but is not given~$T$. Let $w^*(I,T)$ be the minimum active weight at~$T$ among all feasible schedules. Online, we count only \emph{robust} jobs, whose remaining size at~$T$ is at least~$1$. These jobs form the \emph{robust backlog} and cannot finish before~$T+1$. We cap their total weight at~$M$. A terminal distribution is \emph{$(c,M)$-hard} if $\E[w^*(I,T)]\le1$ and every deterministic online algorithm has expected capped robust backlog at least~$c$. We call~$c$ the \emph{gap} and~$M$ the \emph{cap}.
+Our building blocks are \emph{terminal distributions} over pairs $(I,T)$ of instances and times, where~$T$ is later than all release times in~$I$. The algorithm sees the jobs of~$I$ as they arrive, but is not given~$T$. Let $w^*(I,T)$ be the minimum active weight at~$T$ among all feasible schedules. In the algorithm's schedule, we count only \emph{robust} jobs, whose remaining size at~$T$ is at least~$1$. These jobs form the \emph{robust backlog} and cannot finish before~$T+1$. We cap their total weight at~$M$. A terminal distribution is \emph{$(c,M)$-hard} if $\E[w^*(I,T)]\le1$ and every deterministic online algorithm has expected capped robust backlog at least~$c$. We call~$c$ the \emph{gap} and~$M$ the \emph{cap}.
 
 \paragraph{Flooding.}
-A $(2\rho,M)$-hard terminal distribution yields the lower bound~$\rho$ by \emph{flooding}. Starting at~$T$, a long stream of jobs of weight~$1/2$ and density~$M$ keeps the machine busy. Until the algorithm has spent one unit of processing on old jobs, its robust backlog remains unfinished. Afterwards, the delayed stream jobs have total weight at least~$M$. Hence the active weight of the algorithm never drops below its capped robust backlog at~$T$ while the stream lasts. An offline schedule can instead leave weight $w^*(I,T)$ unfinished and process each stream job immediately, which keeps its active weight at $w^*(I,T)+1/2$. A sufficiently long stream makes this gap dominate the costs before and after it.
+A $(2\rho,M)$-hard terminal distribution yields the desired lower bound of~$\rho$ on the competitive ratio by \emph{flooding}. Starting at time~$T$, we release a long stream of jobs of weight~$1/2$ and size~$1/(2M)$, one immediately after the other, so that new work of density~$M$ arrives at rate one. Until the algorithm has spent one unit of processing on the jobs of~$I$, its robust backlog remains unfinished. Afterwards, the delayed stream jobs have total weight at least~$M$. Hence the active weight of the algorithm never drops below its capped robust backlog at~$T$ while the stream lasts. An offline schedule can instead leave weight $w^*(I,T)$ unfinished and process each stream job immediately, which keeps its active weight at $w^*(I,T)+1/2$. In expectation, the active weight of the algorithm during the stream is thus at least~$2\rho$, whereas that of the offline schedule is at most~$3/2$. Since weighted flow time is the integral of the active weight over time, a sufficiently long stream makes this gap dominate the costs before and after it.
 
-It thus suffices to construct $(c,M)$-hard terminal distributions with arbitrarily large gap~$c$. We start from the trivial $(1,M)$-hard distribution that consists of a single job of size~$2$ and weight~$1$, released at time~$0$, with terminal time~$1$, and we alternate two operations, \emph{amplification} and \emph{averaging}. Both build on the following way of combining copies of a hard distribution.
+It thus suffices to construct $(c,M)$-hard terminal distributions with arbitrarily large gap~$c$. We start from the trivial $(1,M)$-hard distribution that consists of a single job of size~$2$ and weight~$1$, released at time~$0$, with terminal time~$1$, and we alternate two operations, \emph{amplification} and \emph{averaging}. Both build on the following construction.
 
-\paragraph{Copying and scaling.}
-We concatenate independent samples of a hard distribution at decreasing scales, starting copy~$i$ at the terminal time of copy~$i-1$ and stretching its times and sizes by a factor~$s_i$. Measured at this scale, its robust backlog consists of jobs with remaining size at least~$s_i$. All later copies together have duration and total size less than~$s_i/2$, so this backlog survives them even if an algorithm only works on the backlog and not on the later copies. Conditioned on the earlier copies, copy~$i$ remains a fresh sample, and later copies arrive at or after its terminal time. Thus its capped robust backlog~$X_i$ has conditional expectation at least~$c$, even though the algorithm adapts to the past. An offline schedule can process each copy in its own window, leaving expected weight at most~$1$ per copy.
+\paragraph{Cascades.}
+We take $\ell$ independent samples of a hard distribution, scale them, and concatenate them in order of their indices $1,\ldots,\ell$. We call the scaled samples \emph{copies} and the resulting instance the \emph{$\ell$-cascade} of the distribution. Copy~$i$ starts at the terminal time of copy~$i-1$, and its times and sizes are stretched by a factor~$s_i$, where $s_1>s_2>\dots>s_\ell\ge1$. Thus, its robust backlog consists of its jobs with remaining size at least~$s_i$ when the copy ends.
+Since the samples are independent, the algorithm faces a fresh sample in copy~$i$ given the earlier copies, and the later copies are not released before this copy ends. The capped robust backlog~$X_i$ of copy~$i$ therefore has conditional expectation at least~$c$, however the algorithm adapts to the earlier copies. We choose the scaling factors such that the copies after copy~$i$ together last at most~$s_i/2-1$ units of time and their jobs have total size at most~$s_i/2-1$. Thus, every job in the robust backlog of copy~$i$ has a remaining size of at least~$s_i/2+1$ until the last copy ends. On the other hand, an offline schedule can process each copy between its start and its end, leaving an expected weight of at most~$1$ per copy and thus of at most~$\ell$ at the end of the cascade.
 
 \paragraph{Amplification.}
-We take $k=2M+1$ copies of a $(c,M)$-hard distribution and, immediately after them, release a heavy job~$J$ of weight~$2M$ whose size~$V$ is at least the total size of all copies. The new terminal time is one of $k$ checkpoints $h_k<h_{k-1}<\dots<h_1$ after the release of~$J$, where checkpoint~$h_i$ leaves enough time to complete~$J$ and copies $i+1,\dots,k$. We choose the checkpoint~$h_K$ at random, with $\Pr[K\ge i]=2^{1-i}$ for $i=1,\dots,k$. An offline schedule that completes~$J$ and copies $i+1,\dots,k$ by~$h_i$ leaves only jobs of the other~$i$ copies. Each of these copies leaves expected weight at most~$1$, so the schedule leaves expected weight at most~$i$. At the earliest checkpoint~$h_k$, this bound is~$k$, and it is better to complete all copies and leave only~$J$, of weight $2M=k-1$. The offline schedule therefore leaves expected weight at most~$K$, and one unit less if $K=k$. Averaged over~$K$, the schedule leaves expected weight at most $\E[K]-\Pr[K=k]$ at the terminal time~$h_K$ of the new instance.
+We take the $k$-cascade of a $(c,M)$-hard distribution, where $k=2M+1$, and release at its end a heavy job~$J$ of weight~$2M$ whose size~$V$ is at least the total size of all jobs in the cascade. The new terminal time is one of $k$ checkpoints $h_k<h_{k-1}<\dots<h_1$ after the release of~$J$. 
+The checkpoints are constructed in a way such that the time from the release of~$J$ to checkpoint~$h_i$ suffices to complete~$J$ and copies $i+1,\dots,k$, but exceeds the size~$V$ of~$J$ by less than~$s_i/2$. We choose the checkpoint~$h_K$ at random, with $\Pr[K\ge i]=2^{1-i}$ for $i=1,\dots,k$. An offline schedule can complete~$J$ and copies $i+1,\dots,k$ by~$h_i$ and then leaves only jobs of the other~$i$ copies, of expected weight at most~$i$. At the earliest checkpoint~$h_k$, this bound on the expected weight is~$k$, and thus it is better to use the time~$V$ since the release of~$J$ to complete all copies and leave only~$J$, which has weight $2M=k-1 < k$. Averaged over~$K$, the minimum active weight at the terminal time~$h_K$ is therefore at most $\E[K]-\Pr[K=k]$ in expectation.
 
-The online algorithm faces a dilemma at every checkpoint~$h_i$. If it has nearly finished~$J$ by~$h_i$, it had too little time for the robust backlog of copy~$i$, which can be processed for less than~$s_i/2$ units of time while the later copies arrive and for less than~$s_i/2$ after the release of~$J$. This backlog then survives at~$h_i$ and at all earlier checkpoints $h_k,\dots,h_{i+1}$. Since~$J$ is then also nearly finished at the later checkpoints $h_{i-1},\dots,h_1$, the algorithm holds the robust backlogs of all copies $1,\dots,i$ at~$h_i$, each of expected capped weight at least~$c$, whereas the offline schedule leaves expected weight at most~$1$ per copy. Otherwise~$J$ itself is still robust at~$h_i$ and counts with its weight~$2M$. In this case, the algorithm may have used the time that it did not spend on~$J$ to clear the robust backlogs of some of the copies $1,\dots,i$. The weight of~$J$ makes up for the cleared backlogs in expectation, because each of them counts for at most its cap~$M$ and the checkpoint probabilities halve with each index. The robust backlog may now consist of up to $k-1$ capped copies together with~$J$, so we raise the cap to $(k+1)M$. The expected capped robust backlog at the terminal time~$h_K$ of the new instance is then at least $c\cdot\E[K]$. Compared with the offline bound $\E[K]-\Pr[K=k]$ at the same time, the new distribution improves the gap~$c$ by at least a factor of $1+\eta$, where $\eta=2^{-k}$.
+For the online algorithm, the heavy job competes with the backlogs of the copies. We say that~$J$ is \emph{nearly finished} if its remaining size is less than~$1$, and we let~$h_b$ be the earliest checkpoint at which this is the case. If there is no such checkpoint, we set $b=0$. Since remaining sizes only decrease over time, $J$ is nearly finished at the checkpoints $h_b,h_{b-1},\dots,h_1$ and robust at the earlier checkpoints $h_k,\dots,h_{b+1}$. Consider a copy~$a$ with $1\le a\le b$. Since~$J$ is nearly finished at~$h_a$, the algorithm has processed other jobs for less than~$s_a/2$ units of time between the release of~$J$ and~$h_a$ (by construction of $h_a$). By the choice of the scaling factors, the robust backlog of copy~$a$ is therefore still robust at~$h_a$, and hence also at the earlier checkpoints $h_k,\dots,h_{a+1}$. At a checkpoint~$h_i$, the algorithm thus holds the robust backlog of every copy~$a$ with $a\le\min\{i,b\}$, and if $i>b$ also~$J$, which counts with its weight~$2M$. In the time that it did not spend on~$J$, the algorithm may have cleared the backlogs of copies $b+1,\dots,k$. Had it kept them, the backlog of such a copy~$a$ would count at the checkpoints $h_k,\dots,h_a$, that is, with probability $\Pr[K\ge a]=2^{1-a}$, and for at most its cap~$M$. Clearing them thus costs the algorithm at most $M\sum_{a>b}2^{1-a}<2M\cdot2^{-b}$ in expectation over~$K$. In return, $J$ counts with its weight~$2M$ at the checkpoints $h_k,\dots,h_{b+1}$, that is, with probability $\Pr[K>b]=2^{-b}$, which makes up for this loss. The robust backlog may now consist of up to $k-1$ capped backlogs together with~$J$, so we raise the cap to $(k-1)M+2M=(k+1)M$. The expected capped robust backlog at~$h_K$ is then at least $\sum_{a=1}^k\Pr[K\ge a]\cdot\E[X_a]\ge c\cdot\E[K]$. After dividing all weights by $\E[K]-\Pr[K=k]$, the new distribution has gap at least $(1+\eta)c$, where $\eta=2^{-k}$.
 
 For example, start with the $(1,1)$-hard single-job distribution. Then $k=3$, and $h_1,h_2,h_3$ are chosen with probabilities $1/2,1/4,1/4$, respectively. At the earliest checkpoint~$h_3$, an offline schedule can finish all three copies and leave only~$J$, of weight~$2$. The minimum active weight at $h_1,h_2,h_3$ is thus at most $1$, $2$, and~$2$, respectively, and at most~$3/2$ in expectation. Online, the robust backlog capped at $(k+1)M=4$ has expectation at least $\E[K]=1+1/2+1/4=7/4$. Dividing all weights by~$3/2$ gives a gap of at least $(7/4)/(3/2)=7/6$, slightly more than the factor $1+\eta=9/8$ from above.
 
 \paragraph{Averaging.}
-Amplification improves the gap but increases the cap from~$M$ to $(k+1)M=(2M+2)M$. Repeating it alone would shrink the relative gain~$2^{-k}$ so rapidly that the gap would stay bounded by a constant. Averaging brings the cap back down. Given a $(c,M)$-hard distribution, it concatenates~$m$ copies and divides all weights by~$m$. Their capped robust backlogs $X_i\in[0,M]$ need not be independent, but have conditional expectations at least~$c$. A second-moment bound shows that their average, capped at~$c$, has expectation at least $c-M/\sqrt m$. Thus we can reduce the cap to~$c$ while losing arbitrarily little from the gap.
+Amplification improves the gap but increases the cap from~$M$ to $(k+1)M=(2M+2)M$. Repeating it alone would shrink the relative gain~$2^{-k}$ so rapidly that the gap would stay bounded by a constant. Averaging brings the cap back down. Given a $(c,M)$-hard distribution, it takes the $m$-cascade, divides all weights by~$m$, and uses the end of the cascade as the new terminal time. Offline, the expected weight left at this time is at most~$1$ after the division. Online, the robust backlogs of all copies are still robust at the end of the cascade, so the robust backlog at this time has weight at least the average of the capped backlogs $X_1,\dots,X_m\in[0,M]$. These need not be independent, but have conditional expectations at least~$c$. A second-moment bound shows that their average, capped at~$c$, has expectation at least $c-M/\sqrt m$. Thus we can reduce the cap to~$c$ while losing arbitrarily little from the gap.
 
 \paragraph{Iterative construction.}
-We fix the cap $M=\lceil4\rho\rceil$ and alternate amplification and averaging. Since the gap is at least~$1$, amplification increases it by at least~$\eta$, and averaging loses at most~$\eta/2$ while returning the cap to at most~$M$. Each round therefore adds at least~$\eta/2$ to the gap, which reaches~$2\rho$ after $2^{O(\rho)}$ rounds. Each round combines $2^{O(\rho)}$ copies, which gives the bounds on~$W$, $P$, $D$, and~$n$ in~\cref{thm:quant}.
+We fix $M=\lceil4\rho\rceil$ and alternate amplification and averaging. Since the gap is at least~$1$, amplification increases it by at least~$\eta$. Averaging with $m=2^{O(\rho)}$ copies then loses at most~$\eta/2$ and reduces the cap to the amplified gap, which is less than~$M$ as long as the gap is below~$M/2$. Each round of amplification and averaging therefore adds at least~$\eta/2$ to the gap while the cap stays at most~$M$, and the gap reaches $M/2\ge2\rho$ after $2^{O(\rho)}$ rounds. Each round divides all weights by~$2^{O(\rho)}$, which leads to a weight ratio of~$2^{2^{O(\rho)}}$. It also raises the largest size to a power of~$2^{O(\rho)}$, because the scaling factors of nested cascades multiply. This leads to a size ratio, a density ratio, and, after flooding, a number of jobs of~$2^{2^{2^{O(\rho)}}}$.
 
 \paragraph{Comparison with the deterministic lower bound.}
-Our construction builds on the gap amplification technique of Bansal and Chan~\cite{BansalC09}, and its deterministic ingredients appear there in adaptive form. Bansal and Chan measure active weight using jobs with large remaining size, run subinstances at decreasing scales, release a final heavy job, and then also flood the instance with a stream of dense jobs. Their adversary, however, observes the algorithm. It ends each subinstance when the algorithm has fallen behind, and after the heavy job it chooses the time at which the gap is measured depending on how much of this job the algorithm has processed. An oblivious adversary can make neither choice, and three new ideas replace them.
-First, hardness is a property of a distribution with a hidden terminal time, and it bounds the offline and the online active weight separately in expectation. This property survives copying, because a fresh sample remains hard for an algorithm that has adapted to all earlier samples. Second, a random checkpoint with halving probabilities replaces the adaptive choice of the time after the heavy job. No matter how the algorithm divides its time between the heavy job and the copies, the weight of the unfinished heavy job makes up in expectation for the backlogs that the algorithm clears instead. Third, this exchange is possible only if each copy contributes a bounded backlog, which is the role of the cap. Amplification increases the cap far more than the gap, so it cannot simply be repeated, and averaging restores the cap at an arbitrarily small loss in the gap.
+Our construction follows the gap amplification approach of Bansal and Chan~\cite{BansalC09}. Their deterministic lower bound also counts only jobs with large remaining size, combines smaller instances at decreasing scales, releases a heavy job after them, and finally floods the instance with a stream of dense jobs. Their adversary, however, observes the algorithm. It ends each smaller instance once the algorithm has fallen behind, and after the heavy job it decides when to measure the gap depending on how much of this job the algorithm has processed. An oblivious adversary must fix the instance in advance and can make neither decision.
+We replace these decisions with three main ideas.
+\begin{itemize}
+\item We do not wait until the algorithm has fallen behind, but only require that it is behind in expectation at a terminal time that it does not know. This weaker guarantee survives repetition, because a fresh sample remains hard for an algorithm that has adapted to all earlier samples.
+\item We choose the time after the heavy job at random, with geometrically decreasing probabilities. However the algorithm divides its time between the heavy job and the copies, the weight of the unfinished heavy job then makes up in expectation for the backlogs that the algorithm clears instead.
+\item This exchange works only if no single copy contributes too much, which is why we cap the backlog. Amplification increases the cap far more than the gap, so it cannot simply be repeated, and averaging many copies brings the cap back down at an arbitrarily small loss in the gap.
+\end{itemize}
+
 
 \subsection{Further Related Work}
 
@@ -296,13 +302,13 @@ Between the clairvoyant and the nonclairvoyant setting, another line of work stu
 
 \section{Preliminaries}\label{sec:prelim}
 
-An \emph{instance}~$I$ is a finite nonempty set of jobs. We identify each job~$j$ with the triple $(r_j,p_j,w_j)$ of its release time $r_j\ge0$, size $p_j>0$, and weight $w_j>0$, so an algorithm receives no information about a job beyond these parameters. For a set~$Q$ of jobs, let $w(Q)=\sum_{j\in Q}w_j$ and $p(Q)=\sum_{j\in Q}p_j$. For~$\lambda>0$, let $I/\lambda$ and~$\lambda I$ be the instances obtained from~$I$ by dividing and multiplying all weights by~$\lambda$, respectively.
+An \emph{instance}~$I$ is a nonempty set of jobs. We identify each job~$j$ with the triple $(r_j,p_j,w_j)$ of its release time $r_j\ge0$, size $p_j>0$, and weight $w_j>0$, and an algorithm receives no information about a job beyond these parameters. For a set~$Q$ of jobs, let $w(Q)=\sum_{j\in Q}w_j$ and $p(Q)=\sum_{j\in Q}p_j$. For~$\lambda>0$, let $I/\lambda$ be the instance obtained from~$I$ by dividing all weights by~$\lambda$. For a positive integer~$n$, let $[n]=\{1,\dots,n\}$. All logarithms are to base~$2$.
 
-A \emph{schedule} of~$I$ assigns to each job $j\in I$ a (measurable) rate function $x_j\colon[0,\infty)\to[0,1]$ such that $x_j(t)=0$ for $t<r_j$, $\sum_{j\in I}x_j(t)\le1$ for all~$t$, and $\int_0^\infty x_j(t)\dd t\le p_j$. A schedule may thus share the machine among several jobs. This gives an online algorithm more power, and it does not change the optimum, because processing at each time an active job whose completion time in a given schedule is earliest, that is, the earliest-deadline-first rule with these completion times as deadlines, completes no job later. The \emph{remaining size} of~$j$ at time~$t$ is $p_j-\int_0^t x_j(t')\dd t'$. Job~$j$ \emph{completes} at the first time~$C_j$ at which its remaining size is zero ($C_j=\infty$ if there is no such time), and it is \emph{active} at time~$t$ if $r_j\le t<C_j$. The \emph{active weight} at time~$t$ is the total weight of the jobs that are active at time~$t$, and the weighted flow time of the schedule is its integral over time, that is,
+A \emph{schedule} of~$I$ assigns to each job $j\in I$ a (measurable) rate function $x_j\colon[0,\infty)\to[0,1]$ such that $x_j(t)=0$ for $t<r_j$, $\sum_{j\in I}x_j(t)\le1$ for all~$t$, and $\int_0^\infty x_j(t)\dd t\le p_j$. A schedule may thus share the machine among several jobs. This gives an online algorithm more power, and it does not change the optimum, because processing at each time an active job whose completion time in a given schedule is earliest, that is, the earliest-deadline-first rule with these completion times as deadlines, completes no job later. The \emph{remaining size} of~$j$ at time~$t$ is $p_j-\int_0^t x_j(t')\dd t'$. Job~$j$ \emph{completes} at the first time~$C_j$ at which its remaining size is zero ($C_j=\infty$ if there is no such time), and it is \emph{active} at time~$t$ if $r_j\le t<C_j$. The \emph{active weight} at time~$t$ is the total weight of the jobs that are active at time~$t$. The \emph{weighted flow time} of the schedule is the integral of the active weight over time, that is,
 \begin{equation*}
-  \sum_{j\in I}w_j(C_j-r_j)=\int_0^\infty\sum_{j\in I\,:\,r_j\le t<C_j}w_j\dd t\,,
+  \sum_{j\in I}w_j(C_j-r_j)=\int_0^\infty\sum_{j\in I\,:\,r_j\le t<C_j}w_j\dd t\,.
 \end{equation*}
-and $\OPT(I)$ denotes the optimum weighted flow time for instance~$I$.
+We write $\OPT(I)$ for the minimum weighted flow time of a schedule of~$I$.
 
 A \emph{deterministic online algorithm}~$A$ maps every instance~$I$ to a schedule $A(I)$ of~$I$ subject to non-anticipation, which requires that for every $t\ge0$ and all instances $I$ and $I'$ that contain the same jobs with release times before~$t$, the schedules $A(I)$ and $A(I')$ assign the same rates to these jobs during $[0,t)$. In other words, the decisions of~$A$ before time~$t$ depend only on the jobs released before~$t$, including their sizes and weights. In particular, these jobs have the same remaining sizes at time~$t$ in $A(I)$ and in $A(I')$. We write $F_A(I)$ for the weighted flow time of $A(I)$. 
 
@@ -368,7 +374,8 @@ The following lemma turns a gap in active weight at the terminal time into a gap
 
 \begin{samepage}
 \begin{lemma}[Flooding]\label{lem:flooding}
-Let $(I,T)$ be a terminal instance, let $M>0$, and let $L$ be a positive multiple of $d=1/(2M)$. Construct instance~$\hat I$ by adding jobs of size~$d$ and weight~$1/2$ at times $T,T+d,\dots,T+L-d$ to $I$.
+Let $(I,T)$ be a terminal instance, let $M>0$, and let $L$ be a positive multiple of $d=1/(2M)$. 
+Consider the instance~$\hat I$ that is constructed by adding to~$I$ jobs of size~$d$ and weight~$1/2$ with release times $T,T+d,\dots,T+L-d$. Then the following statements are true.
 \begin{enumerate}[(i)]
 \item\label{it:flood-online} Every deterministic online algorithm~$A$ satisfies $F_A(\hat I)\ge L\cdot\varphi_A^M(I,T)$.
 \item\label{it:flood-offline} The optimum satisfies $\OPT(\hat I)\le L\bigl(w^*(I,T)+\tfrac12\bigr)+w(I)\bigl(T+p(I)\bigr)$.
@@ -379,7 +386,7 @@ Let $(I,T)$ be a terminal instance, let $M>0$, and let $L$ be a positive multipl
 
 
 \begin{proof}
-Call the jobs of~$I$ \emph{old} and the added jobs \emph{stream jobs}.
+For the proof, we call the jobs of~$I$ \emph{old} and the added jobs \emph{stream jobs}.
 
 \ref{it:flood-online}~Fix~$A$. Since the stream starts at~$T$, non-anticipation implies that each old job has the same remaining size at~$T$ in $A(I)$ and $A(\hat I)$. For $0\le\theta<L$, let~$y$ be the processing that the old jobs receive during $[T,T+\theta)$. If $y<1$, every job in $R_A(I,T)$ is still active at time~$T+\theta$, so the active weight at this time is at least~$\varphi_A^M(I,T)$. If $y\ge1$, the stream jobs released by time~$T+\theta$ have total size $d(\lfloor\theta/d\rfloor+1)>\theta$ and receive at most $\theta-y$ processing. Their total remaining size therefore exceeds~$y$. More than $y/d$ stream jobs are active, with total weight greater than $y/(2d)=My\ge M\ge\varphi_A^M(I,T)$. Thus the active weight stays at least~$\varphi_A^M(I,T)$ throughout the stream. Integration over time gives $F_A(\hat I)\ge L \cdot \varphi_A^M(I,T)$.
 
@@ -395,7 +402,7 @@ For every $\rho\ge1$, there is a $(2\rho,M)$-hard terminal distribution with $M=
 Before that, we show that flooding such a distribution yields~\cref{thm:main}.
 
 \begin{proof}[Proof of \cref{thm:main}]
-Let $\rho\ge1$, and take a $(2\rho,M)$-hard terminal distribution~$\cD$ from~\cref{thm:hard}. Since its support is finite, there is a constant~$G$ such that $w(I)(T+p(I))\le G$ for every $(I,T)$ in the support of $\cD$. Apply~\cref{lem:flooding} with the same length~$L$ to every terminal instance in $\cD$, where $L$ is a positive multiple of $1/(2M)$ and $L\ge2G$. For the resulting distribution~$\hat\cD$ over finitely many instances, hardness and the two bounds of the lemma give
+Let $\rho\ge1$, and take a $(2\rho,M)$-hard terminal distribution~$\cD$ from~\cref{thm:hard}. Since its support is finite, there is a constant~$G$ such that $w(I)(T+p(I))\le G$ for every $(I,T)$ in the support of $\cD$. Apply~\cref{lem:flooding} with the same length~$L$ to every terminal instance in the support of~$\cD$, where $L$ is a positive multiple of $1/(2M)$ and $L\ge2G$. For the resulting distribution~$\hat\cD$ over finitely many instances, hardness and the two bounds of the lemma give
 \begin{equation*}
   \E[F_A(\hat I)]-\rho\cdot \E[\OPT(\hat I)]
   \ge 2\rho L-\rho\bigl(\tfrac32L+G\bigr)
@@ -406,26 +413,27 @@ for every deterministic online algorithm~$A$. This proves the distributional sta
 
 \section{Constructing Hard Terminal Distributions}\label{sec:construction}
 
-We prove~\cref{thm:hard} by alternating two operations on hard terminal distributions. Amplification (\cref{sec:amplification}) multiplies the gap by $1+\eta$ for a small $\eta>0$ that depends on the cap, but it increases the cap. Averaging (\cref{sec:averaging}) reduces the cap to the input gap at an arbitrarily small loss in the gap. Both operations concatenate independent copies at decreasing time scales.
+We prove~\cref{thm:hard} by alternating two operations on hard terminal distributions. Amplification (\cref{sec:amplification}) multiplies the gap by $1+\eta$ for a small $\eta>0$ that depends on the cap, but it increases the cap. Averaging (\cref{sec:averaging}) reduces the cap to the input gap at an arbitrarily small loss in the gap. Both operations build on \emph{cascades} (\cref{sec:copies}), which concatenate independent copies at decreasing time scales.
 
-\subsection{Copying a Terminal Distribution}\label{sec:copies}
+\subsection{Cascades}\label{sec:copies}
 
 %We define the concatenation of copies and show that an offline schedule can handle the copies separately, whereas an online algorithm faces each copy as a fresh sample of the distribution.
 
 
-Let~$\cD$ be a terminal distribution. A \emph{bound} for~$\cD$ is a number $H\ge1$ such that $T\le H$ and $p(I)\le H$ for every terminal instance $(I,T)$ in its support. The concatenation of~$m$ copies of~$\cD$ stretches the $i$th sample in time and size by a factor~$s_i$. We define these factors backwards, together with numbers~$S_i$ that bound both the duration and the total size of the later copies $i+1,\dots,m$, and we choose $s_i=2S_i+2$. A job of copy~$i$ with remaining size at least~$s_i$ at the end of this copy then still has remaining size at least $S_i+2$ after the later copies, and amplification uses this slack.
+Let~$\cD$ be a terminal distribution. A \emph{bound} for~$\cD$ is a number $H\ge1$ such that $T\le H$ and $p(I)\le H$ for every terminal instance $(I,T)$ in its support. The $\ell$-cascade of~$\cD$ concatenates $\ell$ independent samples of~$\cD$ and stretches the $i$th sample in time and size by a scaling factor~$s_i$. We define these factors backwards, together with numbers~$S_i$ that bound both the duration and the total size of the later copies $i+1,\dots,\ell$, and we choose $s_i=2S_i+2$. A job of copy~$i$ with remaining size at least~$s_i$ at the end of this copy then still has remaining size at least $S_i+2$ after the later copies, and amplification uses this slack. The last of these numbers, $V=S_0$, bounds the duration and the total size of the whole cascade, and it will be the size of the heavy job in amplification.
 
-\begin{definition}\label{def:concatenation}
-Let~$\cD$ be a terminal distribution with a bound~$H$, and let~$m$ be a positive integer. Set $S_m=0$ and, for $i=m,\dots,1$, define $s_i=2S_i+2$ and $S_{i-1}=S_i+Hs_i$. Let $V=S_0$. Let $(I_1,T_1),\dots,(I_m,T_m)$ be independent samples from~$\cD$, and set $u_0=0$ and $u_i=u_{i-1}+s_iT_i$ for $i\in[m]$. For each job $j\in I_i$, \emph{copy~$i$} contains a job with release time $u_{i-1}+s_ir_j$, size $s_ip_j$, and weight~$w_j$. The \emph{concatenation of~$m$ copies of~$\cD$} is the union~$\bar I$ of the copies, and $\tau=u_m$ is its \emph{end}.
+\begin{definition}[$\ell$-cascade]\label{def:cascade}
+Let~$\cD$ be a terminal distribution with a bound~$H$, and let~$\ell$ be a positive integer. Set $S_\ell=0$ and, for $i=\ell,\dots,1$, define $s_i=2S_i+2$ and $S_{i-1}=S_i+Hs_i$. Let $V=S_0$. Let $(I_1,T_1),\dots,(I_\ell,T_\ell)$ be independent samples from~$\cD$, and set $u_0=0$ and $u_i=u_{i-1}+s_iT_i$ for $i\in[\ell]$. For each job $j\in I_i$, \emph{copy~$i$} contains a job with release time $u_{i-1}+s_ir_j$, size $s_ip_j$, and weight~$w_j$. The \emph{$\ell$-cascade of~$\cD$} is the union~$\bar I$ of the copies, and $\tau=u_\ell$ is its \emph{end}.
 \end{definition}
 
-By construction, for every $i\in[m]$, we have
+By construction, for every $i\in[\ell]$, we have
 \begin{equation}\label{eq:scales}
-  S_i=H\sum_{i'=i+1}^m s_{i'}
+  S_i=H\sum_{i'=i+1}^\ell s_{i'}
   \qquad\text{and}\qquad
   s_i-S_i=S_i+2\,,
 \end{equation}
-where the first identity also holds for~$i=0$. In particular, $V=S_0$ will bound the duration and the total size of all copies (\cref{fig:copies}).
+where the first identity also holds for~$i=0$ and gives $V=H\sum_{i=1}^\ell s_i$. \Cref{fig:copies} illustrates the construction.
+We next prove useful properties of cascades.
 
 \begin{figure}[t]
   \centering
@@ -442,7 +450,7 @@ where the first identity also holds for~$i=0$. In particular, $V=S_0$ will bound
     % copy i: a fresh sample
     \filldraw[fill=col1!25,draw=black] (\xd,0.15) rectangle (\xe,0.75);
     \node at ({(\xd+\xe)/2},0.45) {copy~$i$};
-    % copies i+1,...,m
+    % copies i+1,...,ell
     \foreach \x/\y in {8.4/9.8,9.8/10.5,10.5/10.82,10.82/11.0}
       \draw (\x,0.15) rectangle (\y,0.75);
     \node at (9.1,0.45) {$i+1$};
@@ -467,17 +475,17 @@ where the first identity also holds for~$i=0$. In particular, $V=S_0$ will bound
     \draw[decorate,decoration={brace,amplitude=4pt,mirror}] (\xe,-1.35) -- (\xg,-1.35)
       node[midway,below=5pt,align=center] {remaining size at time~$u_i$: at least $s_i=2S_i+2$};
   \end{tikzpicture}
-  \caption{Copying a terminal distribution (\cref{lem:copies}), not to scale. The copies after copy~$i$ take at most~$S_i$ time, so every job of~$E_i$ keeps a remaining size of at least $S_i+2$ until~$\tau$.}
+  \caption{The $\ell$-cascade of a terminal distribution (\cref{lem:copies}), not to scale. The copies after copy~$i$ take at most~$S_i$ time, so every job of~$E_i$ keeps a remaining size of at least $S_i+2$ until~$\tau$.}
   \label{fig:copies}
 \end{figure}
 
 
 \begin{lemma}\label{lem:copies}
-Let~$\cD$ be a terminal distribution, and let~$\bar I$ be the concatenation of $m$ copies formed from independent samples $(I_1,T_1),\dots,(I_m,T_m)$ from~$\cD$, with end~$\tau$, as in~\cref{def:concatenation}.
+Let~$\cD$ be a terminal distribution, and let~$\bar I$ be the $\ell$-cascade of~$\cD$ formed from independent samples $(I_1,T_1),\dots,(I_\ell,T_\ell)$ from~$\cD$, with end~$\tau$, as in~\cref{def:cascade}.
 \begin{enumerate}[(i)]
-\item\label{it:geometry} The jobs of copy~$i$ are released during $[u_{i-1},u_i)$. For every $i\in\{0,\dots,m\}$, copies $i+1,\dots,m$ have total size at most~$S_i$, and $\tau-u_i\le S_i$. In particular, $p(\bar I)\le V$ and $\tau\le V$.
-\item\label{it:offline} There is a schedule of~$\bar I$ in which, for every $i\in[m]$, the jobs of copy~$i$ that are active at time~$\tau$ have total weight $B_i=w^*(I_i,T_i)$. If~$\cD$ is $(c,M)$-hard, then $\E_{(I_i,T_i)\sim\cD}[B_i]\le1$.
-\item\label{it:online} Suppose that~$\cD$ is $(c,M)$-hard, and let~$A$ be a deterministic online algorithm. For $i\in[m]$, let~$E_i$ be the set of jobs of copy~$i$ whose remaining size at time~$u_i$ in $A(\bar I)$ is at least~$s_i$, and let $X_i=\min\{M,w(E_i)\}$. Then $X_i$ is determined by $(I_1,T_1),\dots,(I_i,T_i)$. For every realization $(I_1,T_1),\ldots,(I_{i-1},T_{i-1})$ of the preceding $i-1$ samples of positive probability, it holds that
+\item\label{it:geometry} The jobs of copy~$i$ are released during $[u_{i-1},u_i)$. For every $i\in\{0,\dots,\ell\}$, copies $i+1,\dots,\ell$ have total size at most~$S_i$, and $\tau-u_i\le S_i$. In particular, $p(\bar I)\le V$ and $\tau\le V$.
+\item\label{it:offline} There is a schedule of~$\bar I$ in which, for every $i\in[\ell]$, the jobs of copy~$i$ that are active at time~$\tau$ have total weight $B_i=w^*(I_i,T_i)$. If~$\cD$ is $(c,M)$-hard, then $\E_{(I_i,T_i)\sim\cD}[B_i]\le1$.
+\item\label{it:online} Suppose that~$\cD$ is $(c,M)$-hard, and let~$A$ be a deterministic online algorithm. For $i\in[\ell]$, let~$E_i$ be the set of jobs of copy~$i$ whose remaining size at time~$u_i$ in $A(\bar I)$ is at least~$s_i$, and let $X_i=\min\{M,w(E_i)\}$. Then $X_i$ is determined by $(I_1,T_1),\dots,(I_i,T_i)$. For every realization $(I_1,T_1),\ldots,(I_{i-1},T_{i-1})$ of the preceding $i-1$ samples of positive probability, it holds that
 \begin{equation*}
   \E_{(I_i,T_i)\sim\cD}\bigl[X_i\bigm|(I_1,T_1),\dots,(I_{i-1},T_{i-1})\bigr]\ge c\,.
 \end{equation*}
@@ -486,15 +494,15 @@ Moreover, every job of~$E_i$ has remaining size at least $S_i+2$ at time~$\tau$.
 \end{lemma}
 
 \begin{proof}
-\ref{it:geometry}~A job of copy~$i$ is released at time $u_{i-1}+s_ir_j$ with $0\le r_j<T_i$, hence during $[u_{i-1},u_i)$. For each $i'\in[m]$, copy~$i'$ has total size $s_{i'}\cdot p(I_{i'})\le Hs_{i'}$, and $u_{i'}-u_{i'-1}=s_{i'}T_{i'}\le Hs_{i'}$. Summing over $i'>i$ and using~\eqref{eq:scales}, we find that copies $i+1,\dots,m$ have total size at most~$S_i$ and that $\tau-u_i\le S_i$. The case $i=0$ gives $p(\bar I)\le V$ and $\tau\le V$.
+\ref{it:geometry}~A job of copy~$i$ is released at time $u_{i-1}+s_ir_j$ with $0\le r_j<T_i$, hence during $[u_{i-1},u_i)$. For each $i'\in[\ell]$, copy~$i'$ has total size $s_{i'}\cdot p(I_{i'})\le Hs_{i'}$, and $u_{i'}-u_{i'-1}=s_{i'}T_{i'}\le Hs_{i'}$. Summing over $i'>i$ and using~\eqref{eq:scales}, we find that copies $i+1,\dots,\ell$ have total size at most~$S_i$ and that $\tau-u_i\le S_i$. The case $i=0$ gives $p(\bar I)\le V$ and $\tau\le V$.
 
 \ref{it:offline}~During $[u_{i-1},u_i)$, process copy~$i$ by a schedule of~$I_i$ that leaves weight $B_i=w^*(I_i,T_i)$ unfinished at~$T_i$, stretched in time and size by~$s_i$, and do not process copy~$i$ afterwards. Stretching preserves feasibility, and the time windows are disjoint, so these schedules combine into a schedule of~$\bar I$ that leaves weight~$B_i$ of each copy~$i$ unfinished at~$\tau$. If~$\cD$ is $(c,M)$-hard, then $(I_i,T_i)$ is a sample from a hard distribution, so $\E_{(I_i,T_i)\sim\cD}[B_i]=\E_{(I_i,T_i)\sim\cD}[w^*(I_i,T_i)]\le1$ by~\cref{def:hard}\ref{def:hard-offline}.
 
-\ref{it:online}~Fix $i\in[m]$ and a realization $(I_1,T_1),\dots,(I_{i-1},T_{i-1})$ of the first $i-1$ samples as in the statement. This fixes copies $1,\dots,i-1$, their union~$\bar I_{<i}$, and the time~$u_{i-1}$. With these copies fixed, the behavior of~$A$ on copy~$i$ defines a deterministic online algorithm~$A_i$ for the unstretched sample~$I_i$. Since~$(I_i,T_i)$ is a fresh sample from~$\cD$, the hardness of~$\cD$ applies to~$A_i$.
+\ref{it:online}~Fix $i\in[\ell]$ and a realization $(I_1,T_1),\dots,(I_{i-1},T_{i-1})$ of the first $i-1$ samples as in the statement. This fixes copies $1,\dots,i-1$, their union~$\bar I_{<i}$, and the time~$u_{i-1}$. With these copies fixed, the behavior of~$A$ on copy~$i$ defines a deterministic online algorithm~$A_i$ for the unstretched sample~$I_i$. Since~$(I_i,T_i)$ is a fresh sample from~$\cD$, the hardness of~$\cD$ applies to~$A_i$.
 
 To define~$A_i$, let $\sigma_i(j)=(u_{i-1}+s_ir_j,\,s_ip_j,\,w_j)$ for a job $j=(r_j,p_j,w_j)$, and let $\sigma_i(I)=\{\sigma_i(j):j\in I\}$ for an instance~$I$. Thus copy~$i$ is~$\sigma_i(I_i)$. On input~$I$, algorithm~$A_i$ runs~$A$ on $\bar I_{<i}\cup\sigma_i(I)$ and, at time~$t$, gives each job $j\in I$ the rate that~$A$ gives~$\sigma_i(j)$ at time $u_{i-1}+s_it$. Processing that~$A$ assigns to~$\bar I_{<i}$ becomes idle time for~$A_i$. Since time and sizes are stretched by the same factor~$s_i$, these rates form a schedule of~$I$, and the remaining size of~$j$ at time~$t$ in $A_i(I)$ is the remaining size of~$\sigma_i(j)$ at time $u_{i-1}+s_it$ in $A(\bar I_{<i}\cup\sigma_i(I))$, divided by~$s_i$. Moreover, $A_i$ is a deterministic online algorithm. If two inputs contain the same jobs with release times before~$t$, then the instances on which~$A$ runs contain the same jobs with release times before $u_{i-1}+s_it$, so~$A_i$ inherits non-anticipation from~$A$.
 
-Now consider the input~$I_i$. The instance $\bar I_{<i}\cup\sigma_i(I_i)$ consists of copies $1,\dots,i$. It contains the same jobs as~$\bar I$ with release times before~$u_i$, because copies $i+1,\dots,m$ are released at~$u_i$ or later by~\ref{it:geometry}. By non-anticipation, the jobs of copy~$i$ therefore have the same remaining sizes at time~$u_i$ in $A(\bar I)$ and in $A(\bar I_{<i}\cup\sigma_i(I_i))$. Since $u_i=u_{i-1}+s_iT_i$, a job~$\sigma_i(j)$ of copy~$i$ belongs to~$E_i$ if and only if~$j$ has remaining size at least~$1$ at time~$T_i$ in $A_i(I_i)$, that is, if and only if $j\in R_{A_i}(I_i,T_i)$. As~$\sigma_i$ preserves weights, we obtain $X_i=\varphi_{A_i}^M(I_i,T_i)$. Since~$A_i$ depends only on the first $i-1$ samples, $X_i$ is determined by the first~$i$ samples.
+Now consider the input~$I_i$. The instance $\bar I_{<i}\cup\sigma_i(I_i)$ consists of copies $1,\dots,i$. It contains the same jobs as~$\bar I$ with release times before~$u_i$, because copies $i+1,\dots,\ell$ are released at~$u_i$ or later by~\ref{it:geometry}. By non-anticipation, the jobs of copy~$i$ therefore have the same remaining sizes at time~$u_i$ in $A(\bar I)$ and in $A(\bar I_{<i}\cup\sigma_i(I_i))$. Since $u_i=u_{i-1}+s_iT_i$, a job~$\sigma_i(j)$ of copy~$i$ belongs to~$E_i$ if and only if~$j$ has remaining size at least~$1$ at time~$T_i$ in $A_i(I_i)$, that is, if and only if $j\in R_{A_i}(I_i,T_i)$. As~$\sigma_i$ preserves weights, we obtain $X_i=\varphi_{A_i}^M(I_i,T_i)$. Since~$A_i$ depends only on the first $i-1$ samples, $X_i$ is determined by the first~$i$ samples.
 
 Since~$A_i$ does not depend on~$(I_i,T_i)$ and the samples are independent, $X_i$ is the capped robust backlog of a fixed algorithm on a fresh sample from~$\cD$. As~$\cD$ is $(c,M)$-hard, applying~\cref{def:hard}\ref{def:hard-online} to~$A_i$ yields
 \begin{equation*}
@@ -508,7 +516,7 @@ Finally, a job of~$E_i$ has remaining size at least~$s_i$ at~$u_i$ and receives 
 
 \subsection{Amplification}\label{sec:amplification}
 
-Amplification appends a heavy job to $k$ copies of a terminal distribution and hides the terminal time among $k$ checkpoints after the release of this job (\cref{fig:amplification}). Let $M\ge1$ be an integer and $k=2M+1$. Let~$\cD$ be a terminal distribution with a bound~$H$, and let~$\bar I$ be the concatenation of~$k$ copies of~$\cD$ (\cref{def:concatenation}), with the notation of~\cref{sec:copies} for $m=k$. We add a job~$J$ with release time~$\tau$, size~$V$, and weight~$2M$, and we define for each $i\in[k]$ the \emph{checkpoint} $h_i=\tau+V+S_i$. Since $S_1>S_2>\dots>S_k=0$, we have $h_1>h_2>\dots>h_k=\tau+V$. By~\cref{lem:copies}\ref{it:geometry}, copies $i+1,\dots,k$ have total size at most~$S_i$, and all copies together have total size at most~$V$. Hence the time $V+S_i$ from~$\tau$ to~$h_i$ suffices to complete either~$J$ and copies $i+1,\dots,k$, or all copies.
+Amplification appends a heavy job to the $k$-cascade of a terminal distribution and hides the terminal time among $k$ checkpoints after the release of this job (\cref{fig:amplification}). Let $M\ge1$ be an integer and $k=2M+1$. Let~$\cD$ be a terminal distribution with a bound~$H$, and let~$\bar I$ be the $k$-cascade of~$\cD$, with the notation of~\cref{sec:copies} for $\ell=k$. We add a job~$J$ with release time~$\tau$, size~$V$, and weight~$2M$, and we define for each $i\in[k]$ the \emph{checkpoint} $h_i=\tau+V+S_i$. Since $S_1>S_2>\dots>S_k=0$, we have $h_1>h_2>\dots>h_k=\tau+V$. By~\cref{lem:copies}\ref{it:geometry}, copies $i+1,\dots,k$ have total size at most~$S_i$, and all copies together have total size at most~$V$. Hence the time $V+S_i$ from~$\tau$ to~$h_i$ suffices to complete either~$J$ and copies $i+1,\dots,k$, or all copies.
 
 \begin{figure}[t]
   \centering
@@ -542,7 +550,7 @@ Amplification appends a heavy job to $k$ copies of a terminal distribution and h
 
 The terminal time for the new distribution is the checkpoint~$h_K$ for a random index $K\in[k]$, drawn independently of the copies with $\Pr[K\ge i]=2^{1-i}$ for all $i\in[k]$. Equivalently, $K$ is the number of fair coin flips up to and including the first head, truncated at~$k$. Thus, for every $b\in\{0,\dots,k\}$,
 \begin{equation}\label{eq:tail}
-  \sum_{\ell=b+1}^k\Pr[K\ge \ell]\le2\Pr[K>b]\,,
+  \sum_{a=b+1}^k\Pr[K\ge a]\le2\Pr[K>b]\,,
 \end{equation}
 because the left-hand side equals $2^{1-b}-2^{1-k}$ and $\Pr[K>b]=2^{-b}$ for $b<k$, and both sides vanish for $b=k$. Moreover, $\E[K]=\sum_{i=1}^k\Pr[K\ge i]=2-2^{1-k}$ and $\Pr[K=k]=2^{1-k}$. Let $\beta :=\E[K]-\Pr[K=k]=2-2^{2-k}$. The \emph{amplified} terminal distribution $\Amp_M(\cD)$ is the distribution of $\bigl((\bar I\cup\{J\})/\beta,h_K\bigr)$. The following lemma shows that amplification multiplies the gap by at least $1+\eta$. It also bounds the minimum active weight of every instance in the support, which we use in~\cref{sec:probability}.
 
@@ -570,15 +578,15 @@ Raising the cap in~\eqref{eq:amp-goal-online} from $(k+1)M$ to $\beta(k+1)M$ can
 \end{equation*}
 With~\eqref{eq:amp-goal-offline}, this verifies the assumptions of~\cref{obs:basic}\ref{obs:scaling} for the distribution of $(\bar I\cup\{J\},h_K)$, with $\lambda=\beta$, gap $(1+\eta)c$, and cap $(k+1)M$. Here $(1+\eta)c\le2M\le(k+1)M$ because $c\le M$. Hence $\Amp_M(\cD)$, the distribution of $\bigl((\bar I\cup\{J\})/\beta,h_K\bigr)$, is $((1+\eta)c,(k+1)M)$-hard.
 
-\emph{Proof of~\eqref{eq:amp-goal-offline}.} Follow the schedule of~\cref{lem:copies}\ref{it:offline} until~$\tau$, which leaves weight~$B_\ell$ of copy~$\ell$ unfinished at~$\tau$, where $\E[B_\ell]\le1$. By the choice of~$h_i$, it can then complete during $[\tau,h_i)$ either~$J$ and the remaining jobs of copies $i+1,\dots,k$, or all remaining jobs of~$\bar I$. Thus
+\emph{Proof of~\eqref{eq:amp-goal-offline}.} Follow the schedule of~\cref{lem:copies}\ref{it:offline} until~$\tau$, which leaves weight~$B_a$ of copy~$a$ unfinished at~$\tau$, where $\E[B_a]\le1$. By the choice of~$h_i$, it can then complete during $[\tau,h_i)$ either~$J$ and the remaining jobs of copies $i+1,\dots,k$, or all remaining jobs of~$\bar I$. Thus
 \begin{equation*}
-  w^*(\bar I\cup\{J\},h_i)\le\min\left\{\sum_{\ell\le i}B_\ell,\,2M\right\}\,.
+  w^*(\bar I\cup\{J\},h_i)\le\min\left\{\sum_{a\le i}B_a,\,2M\right\}\,.
 \end{equation*}
 In particular, $w^*(\bar I\cup\{J\},h_K)\le2M$ for every realization of the copies and~$K$. Dividing the weights by~$\beta\ge1$ gives $w^*(I,T)\le2M$ for every terminal instance $(I,T)$ in the support of~$\Amp_M(\cD)$, which is the second claim of the lemma.
 
-To bound the expectation, fix $i\in[k]$. Since~$K$ is independent of the copies, $\E[B_\ell\mid K=i]=\E[B_\ell]\le1$ for every~$\ell$. As the minimum is at most each of its arguments, taking conditional expectations yields
+To bound the expectation, fix $i\in[k]$. Since~$K$ is independent of the copies, $\E[B_a\mid K=i]=\E[B_a]\le1$ for every~$a$. As the minimum is at most each of its arguments, taking conditional expectations yields
 \begin{equation*}
-  \E\bigl[w^*(\bar I\cup\{J\},h_K)\bigm|K=i\bigr]\le\min\left\{\sum_{\ell\le i}\E[B_\ell\mid K=i],\,2M\right\}\le\min\{i,2M\}\,.
+  \E\bigl[w^*(\bar I\cup\{J\},h_K)\bigm|K=i\bigr]\le\min\left\{\sum_{a\le i}\E[B_a\mid K=i],\,2M\right\}\le\min\{i,2M\}\,.
 \end{equation*}
 Averaging over~$K$ and using $2M=k-1$ gives
 \begin{equation*}
@@ -586,40 +594,40 @@ Averaging over~$K$ and using $2M=k-1$ gives
 \end{equation*}
 
 
-\emph{Proof of~\eqref{eq:amp-goal-online}.} Fix a deterministic online algorithm~$A$. Let $Z=((I_1,T_1),\dots,(I_k,T_k))\sim\cD^k$ denote the tuple of independent samples that form the copies, and fix a realization of~$Z$. The variable~$K$ affects only the terminal time, so the schedule $A(\bar I\cup\{J\})$ is fixed, and only the checkpoint at which we evaluate it is random. Let~$E_\ell$ and~$X_\ell$ be as in~\cref{lem:copies}\ref{it:online}. Since~$J$ is released at time~$\tau$, non-anticipation implies that $A(\bar I\cup\{J\})$ and $A(\bar I)$ process the jobs of~$\bar I$ identically before~$\tau$. Hence every job of~$E_\ell$ has remaining size at least $S_\ell+2$ at~$\tau$ also in $A(\bar I\cup\{J\})$.
+\emph{Proof of~\eqref{eq:amp-goal-online}.} Fix a deterministic online algorithm~$A$. Let $Z=((I_1,T_1),\dots,(I_k,T_k))\sim\cD^k$ denote the tuple of independent samples that form the copies, and fix a realization of~$Z$. The variable~$K$ affects only the terminal time, so the schedule $A(\bar I\cup\{J\})$ is fixed, and only the checkpoint at which we evaluate it is random. Let~$E_a$ and~$X_a$ be as in~\cref{lem:copies}\ref{it:online}. Since~$J$ is released at time~$\tau$, non-anticipation implies that $A(\bar I\cup\{J\})$ and $A(\bar I)$ process the jobs of~$\bar I$ identically before~$\tau$. Hence every job of~$E_a$ has remaining size at least $S_a+2$ at~$\tau$ also in $A(\bar I\cup\{J\})$.
 
-Let $b\in\{0,\dots,k\}$ be the largest index~$\ell$ such that~$J$ is not robust at~$h_\ell$, with $b=0$ if~$J$ is robust at every checkpoint. The remaining size of~$J$ does not increase over time and $h_1>\dots>h_k$, so~$J$ is robust at~$h_i$ if and only if $i>b$. Thus, if $b\ge1$, then~$h_b$ is the earliest checkpoint at which~$J$ is not robust.
+Let $b\in\{0,\dots,k\}$ be the largest index~$a$ such that~$J$ is not robust at~$h_a$, with $b=0$ if~$J$ is robust at every checkpoint. The remaining size of~$J$ does not increase over time and $h_1>\dots>h_k$, so~$J$ is robust at~$h_i$ if and only if $i>b$. Thus, if $b\ge1$, then~$h_b$ is the earliest checkpoint at which~$J$ is not robust.
 
-We claim that for every $\ell\le b$, all jobs of~$E_\ell$ are robust at every checkpoint~$h_i$ with $i\ge \ell$. Indeed, $J$ is not robust at~$h_\ell$, so it received more than $V-1$ processing during $[\tau,h_\ell)$, which leaves less than $(V+S_\ell)-(V-1)=S_\ell+1$ processing for the jobs of~$\bar I$. Every job of~$E_\ell$ therefore has remaining size greater than~$1$ at~$h_\ell$, and hence also at every earlier checkpoint~$h_i$ with $i\ge \ell$.
+We claim that for every $a\le b$, all jobs of~$E_a$ are robust at every checkpoint~$h_i$ with $i\ge a$. Indeed, $J$ is not robust at~$h_a$, so it received more than $V-1$ processing during $[\tau,h_a)$, which leaves less than $(V+S_a)-(V-1)=S_a+1$ processing for the jobs of~$\bar I$. Every job of~$E_a$ therefore has remaining size greater than~$1$ at~$h_a$, and hence also at every earlier checkpoint~$h_i$ with $i\ge a$.
 
-Now fix a checkpoint~$h_i$. By the claim, its robust backlog contains the sets~$E_\ell$ with $\ell\le\min\{i,b\}$, and it contains~$J$ if $i>b$. The sets $E_1,\dots,E_k$ and~$\{J\}$ are pairwise disjoint, and $X_\ell\le w(E_\ell)$, so the weight of the robust backlog at~$h_i$ is at least
+Now fix a checkpoint~$h_i$. By the claim, its robust backlog contains the sets~$E_a$ with $a\le\min\{i,b\}$, and it contains~$J$ if $i>b$. The sets $E_1,\dots,E_k$ and~$\{J\}$ are pairwise disjoint, and $X_a\le w(E_a)$, so the weight of the robust backlog at~$h_i$ is at least
 \begin{equation*}
-  Y_i:=\sum_{\ell\le\min\{i,b\}}X_\ell+2M\cdot\bone_{\{i>b\}}\,.
+  Y_i:=\sum_{a\le\min\{i,b\}}X_a+2M\cdot\bone_{\{i>b\}}\,.
 \end{equation*}
-We also have $Y_i\le(k+1)M$. Indeed, since $X_\ell\le M$, the sum~$Y_i$ is at most~$kM$ if $i\le b$, and at most $(k-1)M+2M$ if $i>b$, because then $b\le k-1$. The capped robust backlog $\varphi_A^{(k+1)M}(\bar I\cup\{J\},h_i)$ is the minimum of $(k+1)M$ and the weight of the robust backlog at~$h_i$, and therefore at least~$Y_i$.
+We also have $Y_i\le(k+1)M$. Indeed, since $X_a\le M$, the sum~$Y_i$ is at most~$kM$ if $i\le b$, and at most $(k-1)M+2M$ if $i>b$, because then $b\le k-1$. The capped robust backlog $\varphi_A^{(k+1)M}(\bar I\cup\{J\},h_i)$ is the minimum of $(k+1)M$ and the weight of the robust backlog at~$h_i$, and therefore at least~$Y_i$.
 
-We now take expectations, first over~$K$ with~$Z$ fixed. The copies, the schedule, the index~$b$, and the values~$X_\ell$ remain fixed, and the distribution of~$K$ is unchanged because~$K$ is independent of~$Z$. In~$Y_K$, a copy $\ell\le b$ contributes~$X_\ell$ whenever $K\ge \ell$, and~$J$ contributes~$2M$ whenever $K>b$, so
+We now take expectations, first over~$K$ with~$Z$ fixed. The copies, the schedule, the index~$b$, and the values~$X_a$ remain fixed, and the distribution of~$K$ is unchanged because~$K$ is independent of~$Z$. In~$Y_K$, copy~$a$ with $a\le b$ contributes~$X_a$ whenever $K\ge a$, and~$J$ contributes~$2M$ whenever $K>b$, so
 \begin{align*}
   \E_K\bigl[\varphi_A^{(k+1)M}(\bar I\cup\{J\},h_K)\bigm|Z\bigr]
   \ge\E_K\bigl[Y_K\bigm|Z\bigr]
-  &=\sum_{\ell\le b}\Pr[K\ge \ell]\cdot X_\ell+2M \cdot \Pr[K>b]\\*
-  &\ge\sum_{\ell=1}^k\Pr[K\ge \ell]\cdot X_\ell\,,
+  &=\sum_{a\le b}\Pr[K\ge a]\cdot X_a+2M \cdot \Pr[K>b]\\*
+  &\ge\sum_{a=1}^k\Pr[K\ge a]\cdot X_a\,,
 \end{align*}
-where the final inequality uses~\eqref{eq:tail} and the bound $X_\ell\le M$ for every $\ell>b$.
+where the final inequality uses~\eqref{eq:tail} and the bound $X_a\le M$ for every $a>b$.
 
-We now average over~$Z\sim\cD^k$. Since~$X_\ell$ is determined by the first~$\ell$ samples, averaging the conditional bound of~\cref{lem:copies}\ref{it:online} over the first $\ell-1$ samples gives $\E_{Z\sim\cD^k}[X_\ell]\ge c$ for every~$\ell$. The law of total expectation therefore yields
+We now average over~$Z\sim\cD^k$. Since~$X_a$ is determined by the first~$a$ samples, averaging the conditional bound of~\cref{lem:copies}\ref{it:online} over the first $a-1$ samples gives $\E_{Z\sim\cD^k}[X_a]\ge c$ for every~$a$. The law of total expectation therefore yields
 \begin{align*}
   \E_{Z,K}\bigl[\varphi_A^{(k+1)M}(\bar I\cup\{J\},h_K)\bigr]
   &=\E_{Z\sim\cD^k}\Bigl[\E_K\bigl[\varphi_A^{(k+1)M}(\bar I\cup\{J\},h_K)\bigm|Z\bigr]\Bigr]\\
-  &\ge\sum_{\ell=1}^k\Pr[K\ge \ell]\cdot \E_{Z\sim\cD^k}[X_\ell]\\
-  &\ge c\sum_{\ell=1}^k\Pr[K\ge \ell]=c\cdot \E_K[K]\,.
+  &\ge\sum_{a=1}^k\Pr[K\ge a]\cdot \E_{Z\sim\cD^k}[X_a]\\
+  &\ge c\sum_{a=1}^k\Pr[K\ge a]=c\cdot \E_K[K]\,.
 \end{align*}
 This is~\eqref{eq:amp-goal-online} and thus completes the proof.
 \end{proof}
 
 \subsection{Averaging}\label{sec:averaging}
 
-For a terminal distribution~$\cD$ with a bound~$H$ and a positive integer~$m$, the \emph{averaged} terminal distribution $\Avg_m(\cD)$ is the distribution of the terminal instance $(\bar I/m,\tau)$, where~$\bar I$ is the concatenation of~$m$ copies of~$\cD$ (\cref{def:concatenation}), formed with the bound~$H$, and~$\tau$ is its end.
+For a terminal distribution~$\cD$ with a bound~$H$ and a positive integer~$m$, the \emph{averaged} terminal distribution $\Avg_m(\cD)$ is the distribution of the terminal instance $(\bar I/m,\tau)$, where~$\bar I$ is the $m$-cascade of~$\cD$ (\cref{def:cascade}), formed with the bound~$H$, and~$\tau$ is its end.
 
 \begin{lemma}\label{lem:averaging}
 Let~$\cD$ be a $(c,M)$-hard terminal distribution with a bound~$H$, and let~$m$ be a positive integer. For $(I,T)\sim\Avg_m(\cD)$, we have $\E[w^*(I,T)]\le1$ and $\E[\varphi_A^c(I,T)]\ge c-\frac{M}{\sqrt m}$
@@ -643,7 +651,7 @@ To show the second bound, fix a deterministic online algorithm~$A$, and let~$E_i
 \end{equation*}
 where $x^+:=\max\{x,0\}$ and $\Delta_m=\bigl(cm-\sum_{i=1}^mX_i\bigr)^+$. It remains to show that $\E[\Delta_m]\le M\sqrt m$.
 
-We bound~$\E[\Delta_m^2]$ by induction over the copies. For $i=0,\dots,m$, let $\Delta_i=\bigl(ic-\sum_{\ell=1}^iX_\ell\bigr)^+$. We show that $\E[\Delta_i^2]\le iM^2$ for all~$i$. The case $i=0$ holds because $\Delta_0=0$. Now let $i\in[m]$. Since $(i-1)c-\sum_{\ell<i}X_\ell\le \Delta_{i-1}$ and $x\mapsto x^+$ is nondecreasing, we have $\Delta_i\le(\Delta_{i-1}+c-X_i)^+$. Squaring and using $0\le X_i\le M$ and $c\le M$, we obtain
+We bound~$\E[\Delta_m^2]$ by induction over the copies. For $i=0,\dots,m$, let $\Delta_i=\bigl(ic-\sum_{a=1}^iX_a\bigr)^+$. We show that $\E[\Delta_i^2]\le iM^2$ for all~$i$. The case $i=0$ holds because $\Delta_0=0$. Now let $i\in[m]$. Since $(i-1)c-\sum_{a<i}X_a\le \Delta_{i-1}$ and $x\mapsto x^+$ is nondecreasing, we have $\Delta_i\le(\Delta_{i-1}+c-X_i)^+$. Squaring and using $0\le X_i\le M$ and $c\le M$, we obtain
 \begin{equation*}
   \Delta_i^2\le(\Delta_{i-1}+c-X_i)^2\le \Delta_{i-1}^2+2\Delta_{i-1}(c-X_i)+M^2\,.
 \end{equation*}
@@ -670,13 +678,13 @@ Here~$k$ and~$\eta$ are the parameters of~\cref{lem:amplification}, and~$m$ is c
 \begin{equation*}
   \cD_q=\Avg_m(\Amp_M(\cD_{q-1}))\,.
 \end{equation*}
-We call one amplification followed by one averaging a \emph{round}, so~$N$ is the number of rounds. Both operations depend on a bound for their input distribution through the scales of~\cref{def:concatenation}. \Cref{lem:amplification,lem:averaging} hold for any bound, and we fix specific bounds in~\cref{sec:parameters}.
+We call one amplification followed by one averaging a \emph{round}, so~$N$ is the number of rounds. Both operations depend on a bound for their input distribution through the scaling factors of~\cref{def:cascade}. \Cref{lem:amplification,lem:averaging} hold for any bound, and we fix specific bounds in~\cref{sec:parameters}.
 
 We show by induction on~$q$ that~$\cD_q$ is $(c_q,M)$-hard, where $c_q=1+q\eta/2$. For $q=0$, this is~\cref{obs:basic}\ref{obs:base}. Let $q\in[N]$, and suppose that~$\cD_{q-1}$ is $(c_{q-1},M)$-hard. By~\cref{lem:amplification}, amplification gives gap $(1+\eta)c_{q-1}$ and cap $(k+1)M$. By~\cref{lem:averaging}, averaging then loses at most $(k+1)M/\sqrt m=\eta/2$ from the gap and reduces the cap to $(1+\eta)c_{q-1}$. Since $c_{q-1}\ge1$, the gap of~$\cD_q$ is at least
 \begin{equation*}
   (1+\eta)c_{q-1}-\eta/2\ge c_{q-1}+\eta/2=c_q\,.
 \end{equation*}
-Its cap satisfies $(1+\eta)c_{q-1}<M$, because $c_{q-1}<c_N=M/2$ and $\eta<1$. By~\cref{obs:basic}\ref{obs:monotone}, $\cD_q$ is $(c_q,M)$-hard. Finally, we have $c_N=M/2\ge2\rho$, which proves the theorem.
+Its cap satisfies $(1+\eta)c_{q-1}<M$, because $c_{q-1}<c_N=M/2$ and $\eta<1$. By~\cref{obs:basic}\ref{obs:monotone}, $\cD_q$ is $(c_q,M)$-hard. Finally, $c_N=M/2\ge2\rho$, so~$\cD_N$ is $(2\rho,M)$-hard by~\cref{obs:basic}\ref{obs:monotone}, which proves the theorem.
 \end{proof}
 
 \section{Quantitative Bounds and Extensions}\label{sec:quantitative}
@@ -700,10 +708,10 @@ Let $M$, $k$, $\eta$, $m$, $N$, and $\cD_0,\dots,\cD_N$ be as in~\cref{sec:itera
 
 \emph{Weights.} All weights in~$\cD_q$ lie in $[(2m)^{-q},1]$. Indeed, the initial weight is~$1$. Each round adds a heavy job of weight~$2M$ and divides all weights by~$\beta m\in[m,2m]$, where $\beta\in[1,2]$ is the normalization of amplification. The claim follows by induction, since $m\ge2M$. The stream weight~$1/2$ lies in the same interval for $q=N\ge1$, so $W(\hat I)\le(2m)^N$.
 
-\emph{Sizes.} The backward recurrence for the copy scales in~\cref{def:concatenation} gives $S_{i-1}+1=(2H+1)(S_i+1)$. Since $S_r=0$ for a concatenation of~$r$ copies, and $2H+1\le H^2$ for $H\ge3$, such a concatenation with bound $H\ge3$ has $V=(2H+1)^r-1\le H^{2r}$.
+\emph{Sizes.} The backward recurrence in~\cref{def:cascade} gives $S_{i-1}+1=(2H+1)(S_i+1)$. Since $S_\ell=0$ for an $\ell$-cascade, and $2H+1\le H^2$ for $H\ge3$, such a cascade with bound $H\ge3$ has $V=(2H+1)^\ell-1\le H^{2\ell}$.
 The output of amplification with bound~$H$ has total size at most~$2V$ and terminal times at most $\tau+V+S_1\le3V$. Thus $H^{3k}$ is a bound for it, since $3V\le3H^{2k}\le H^{3k}$. Averaging with the bound~$H^{3k}$ then yields total sizes and terminal times at most $(H^{3k})^{2m}=H^{6km}$, by~\cref{lem:copies}\ref{it:geometry}. We therefore fix the bounds as follows. In round~$q$, amplification uses the bound~$H_{q-1}$, and averaging uses the bound~$H_{q-1}^{3k}$, where $H_0=3$ and $H_q=H_{q-1}^{6km}=3^{(6km)^q}$. By induction, $H_q$ is a bound for~$\cD_q$.
 
-All jobs in~$\cD_q$ also have size at least~$2$, because the initial job has size~$2$, copying stretches sizes by factors $s_i\ge2$, and every heavy job has size $V\ge2H\ge2$. After flooding, all sizes lie in $[1/(2M),H_N]$, so $P(\hat I)\le2MH_N$.
+All jobs in~$\cD_q$ also have size at least~$2$, because the initial job has size~$2$, every cascade stretches sizes by factors $s_i\ge2$, and every heavy job has size $V\ge2H\ge2$. After flooding, all sizes lie in $[1/(2M),H_N]$, so $P(\hat I)\le2MH_N$.
 
 \emph{Densities.} For every instance~$I$, the ratio of any two job densities satisfies $(w_j/p_j)/(w_{j'}/p_{j'})=(w_j/w_{j'})\cdot(p_{j'}/p_j)\le W(I)\cdot P(I)$. Hence $D(I)\le W(I)P(I)$, and the preceding bounds give $D(\hat I)\le2MH_N(2m)^N$.
 
@@ -744,7 +752,7 @@ and $\E_{A\sim\cA}[F_A(I)]\ge \rho\cdot\OPT(I)$. Since $\OPT(I)>0$, the algorith
 The last averaging step also yields the high-probability lower bound of~\cref{thm:probability}. We run the construction of~\cref{sec:iteration} with~$2\rho$ in place of~$\rho$, so that the distribution entering the last averaging step has gap at least~$4\rho$. This step averages $m\ge4^k$ copies, and concentration inequalities show that, except with probability at most $2^{-2^\rho}$, the capped robust backlog is at least~$3\rho$ and the minimum active weight is at most~$2$. Flooding then yields cost at least $\rho\cdot\OPT$ on every such instance.
 
 \begin{proof}[Proof of \cref{thm:probability}]
-Use the construction of~\cref{sec:iteration} with~$2\rho$ in place of~$\rho$. Thus $M=\lceil8\rho\rceil$, $k=2M+1$, $\eta=2^{-k}$, and $m=(2(k+1)M/\eta)^2$, and~$\cD_N$ is obtained by averaging $\Amp_M(\cD_{N-1})$. This amplified distribution has gap $(1+\eta)c_{N-1}\ge c_N=M/2$ and cap $(k+1)M$, so it is $(M/2,(k+1)M)$-hard by~\cref{obs:basic}\ref{obs:monotone}. A sample of~$\cD_N$ is $(I,T)=(\bar I/m,\tau)$, where~$\bar I$ is the concatenation of~$m$ copies of the amplified distribution and~$\tau$ is its end. Averaging the capped robust backlogs of the copies and capping the result at~$M$ gives a lower bound on~$\varphi_A^M(I,T)$ for every deterministic online algorithm~$A$. The average of their minimum active weights gives an upper bound on~$w^*(I,T)$.
+Use the construction of~\cref{sec:iteration} with~$2\rho$ in place of~$\rho$. Thus $M=\lceil8\rho\rceil$, $k=2M+1$, $\eta=2^{-k}$, and $m=(2(k+1)M/\eta)^2$, and~$\cD_N$ is obtained by averaging $\Amp_M(\cD_{N-1})$. This amplified distribution has gap $(1+\eta)c_{N-1}\ge c_N=M/2$ and cap $(k+1)M$, so it is $(M/2,(k+1)M)$-hard by~\cref{obs:basic}\ref{obs:monotone}. A sample of~$\cD_N$ is $(I,T)=(\bar I/m,\tau)$, where~$\bar I$ is the $m$-cascade of the amplified distribution and~$\tau$ is its end. Averaging the capped robust backlogs of the copies and capping the result at~$M$ gives a lower bound on~$\varphi_A^M(I,T)$ for every deterministic online algorithm~$A$. The average of their minimum active weights gives an upper bound on~$w^*(I,T)$.
 
 Fix a deterministic online algorithm~$A$, and let~$A'$ be the algorithm with $A'(I')=A(I'/m)$ for every instance~$I'$, as in the proof of~\cref{lem:averaging}. Let~$E_i$ and~$X_i$ be as in~\cref{lem:copies}\ref{it:online} for the algorithm~$A'$, the amplified distribution, and its cap $(k+1)M$. As in the proof of~\cref{lem:averaging}, the robust backlog of~$A'$ at~$\tau$ contains the pairwise disjoint sets $E_1,\dots,E_m$, and the robust backlog of~$A$ on $(\bar I/m,\tau)$ consists of the same jobs with weights divided by~$m$. Hence
 \begin{equation*}
@@ -791,7 +799,7 @@ Hence some instance in the support of~$\hat\cD$ satisfies the claim.
 
 \subsection{Nearly Known Instances}\label{sec:interarrival}
 
-We prove~\cref{thm:interarrival}. All randomness in the distributions~$\cD_q$ of~\cref{sec:iteration} comes from the checkpoint indices~$K$ of the amplification steps, one for each heavy job. Such an index determines only how long after the heavy job the next job is released, and with a large bound~$H$ in~\cref{def:concatenation}, this time varies by a factor of at most $1+\eps$.
+We prove~\cref{thm:interarrival}. All randomness in the distributions~$\cD_q$ of~\cref{sec:iteration} comes from the checkpoint indices~$K$ of the amplification steps, one for each heavy job. Such an index determines only how long after the heavy job the next job is released, and with a large bound~$H$ in~\cref{def:cascade}, this time varies by a factor of at most $1+\eps$.
 
 Let $(I,T)$ be a terminal instance whose~$n$ jobs have distinct release times $r_1<\dots<r_n$. Its \emph{interarrival times} are the~$n$ numbers $r_2-r_1,\dots,r_n-r_{n-1}$ and $T-r_n$, in this order, so the terminal time counts as the final arrival. For $\eps>0$, a terminal distribution is \emph{$\eps$-predictable} if it has the following two properties.
 \begin{enumerate}[(a)]
@@ -808,13 +816,13 @@ Let $\eps>0$, and let~$\cD$ be an $\eps$-predictable terminal distribution with 
 \end{lemma}
 
 \begin{proof}
-Let~$\bar I$ be the concatenation of~$m$ copies of~$\cD$, formed from independent samples $(I_1,T_1),\dots,(I_m,T_m)$, and let~$\tau$ be its end. We first show that the distribution of $(\bar I,\tau)$ is $\eps$-predictable.
+Let~$\bar I$ be the $\ell$-cascade of~$\cD$ for a positive integer~$\ell$, formed from independent samples $(I_1,T_1),\dots,(I_\ell,T_\ell)$, and let~$\tau$ be its end. We first show that the distribution of $(\bar I,\tau)$ is $\eps$-predictable.
 
-Copy~$i$ is obtained from~$I_i$ by mapping each release time~$r$ to $u_{i-1}+s_ir$ and multiplying each size by~$s_i$, where the factor~$s_i$ does not depend on the samples. Since the first job of~$I_i$ is released at time~$0$, the first job of copy~$i$ is released at~$u_{i-1}$, and all jobs of copy~$i$ are released during $[u_{i-1},u_i)$ by~\cref{lem:copies}\ref{it:geometry}. Hence the release times of~$\bar I$ are distinct, the first of them is $u_0=0$, and the jobs of~$\bar I$ in release order are the jobs of copies $1,\dots,m$ in release order, with sizes and weights that are the same for all samples. This is~\ref{it:pred-jobs}.
+Copy~$i$ is obtained from~$I_i$ by mapping each release time~$r$ to $u_{i-1}+s_ir$ and multiplying each size by~$s_i$, where the factor~$s_i$ does not depend on the samples. Since the first job of~$I_i$ is released at time~$0$, the first job of copy~$i$ is released at~$u_{i-1}$, and all jobs of copy~$i$ are released during $[u_{i-1},u_i)$ by~\cref{lem:copies}\ref{it:geometry}. Hence the release times of~$\bar I$ are distinct, the first of them is $u_0=0$, and the jobs of~$\bar I$ in release order are the jobs of copies $1,\dots,\ell$ in release order, with sizes and weights that are the same for all samples. This is~\ref{it:pred-jobs}.
 
-For~\ref{it:pred-gaps}, note that the last interarrival time of $(I_i,T_i)$, multiplied by~$s_i$, is the time from the last release of copy~$i$ to~$u_i$, and that~$u_i$ is the first release time of copy~$i+1$ if $i<m$ and equals~$\tau$ if $i=m$. The interarrival times of $(\bar I,\tau)$ are therefore those of $(I_1,T_1)$ multiplied by~$s_1$, followed by those of $(I_2,T_2)$ multiplied by~$s_2$, and so on. They are mutually independent because the samples are independent, and an interarrival time of $(I_i,T_i)$ in $[g,(1+\eps)g]$ becomes one in $[s_ig,(1+\eps)s_ig]$.
+For~\ref{it:pred-gaps}, note that the last interarrival time of $(I_i,T_i)$, multiplied by~$s_i$, is the time from the last release of copy~$i$ to~$u_i$, and that~$u_i$ is the first release time of copy~$i+1$ if $i<\ell$ and equals~$\tau$ if $i=\ell$. The interarrival times of $(\bar I,\tau)$ are therefore those of $(I_1,T_1)$ multiplied by~$s_1$, followed by those of $(I_2,T_2)$ multiplied by~$s_2$, and so on. They are mutually independent because the samples are independent, and an interarrival time of $(I_i,T_i)$ in $[g,(1+\eps)g]$ becomes one in $[s_ig,(1+\eps)s_ig]$.
 
-Dividing all weights by~$m$ preserves both properties, which proves~\ref{it:pred-avg}. For~\ref{it:pred-amp}, let $m=k=2M+1$. Amplification adds to~$\bar I$ the job~$J$ with release time~$\tau$, size~$V$, and weight~$2M$, divides all weights by~$\beta$, and replaces the terminal time~$\tau$ by~$h_K$. All jobs of~$\bar I$ are released before~$\tau$, so~$J$ is released last, and its size and weight are the same for all samples. The interarrival times of $(\bar I,\tau)$ remain interarrival times, the last of them now ending at the release of~$J$, and there is one new interarrival time $h_K-\tau=V+S_K$. It is independent of the others because~$K$ is independent of the copies. By~\cref{def:concatenation}, we have $V=S_0=S_1+Hs_1=(2H+1)S_1+2H$, and therefore $S_1\le V/(2H)\le\eps V$. Since $0=S_k\le S_K\le S_1$, the new interarrival time lies in $[V,(1+\eps)V]$.
+For $\ell=m$, dividing all weights by~$m$ preserves both properties, which proves~\ref{it:pred-avg}. For~\ref{it:pred-amp}, let $\ell=k=2M+1$. Amplification adds to~$\bar I$ the job~$J$ with release time~$\tau$, size~$V$, and weight~$2M$, divides all weights by~$\beta$, and replaces the terminal time~$\tau$ by~$h_K$. All jobs of~$\bar I$ are released before~$\tau$, so~$J$ is released last, and its size and weight are the same for all samples. The interarrival times of $(\bar I,\tau)$ remain interarrival times, the last of them now ending at the release of~$J$, and there is one new interarrival time $h_K-\tau=V+S_K$. It is independent of the others because~$K$ is independent of the copies. By~\cref{def:cascade}, we have $V=S_0=S_1+Hs_1=(2H+1)S_1+2H$, and therefore $S_1\le V/(2H)\le\eps V$. Since $0=S_k\le S_K\le S_1$, the new interarrival time lies in $[V,(1+\eps)V]$.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:interarrival}]
